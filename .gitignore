@@ -1,0 +1,5 @@
+# Código fuente del upstream de Firecrawl (se clona aparte, no se versiona aquí)
+firecrawl-src/
+
+# Entorno local con secretos
+.env

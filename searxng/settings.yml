@@ -1,0 +1,23 @@
+# SearXNG settings mínimos para que Firecrawl pueda usarlo como backend de /search.
+# Lo crítico: habilitar el formato `json` (SearXNG por defecto solo expone html),
+# porque Firecrawl consulta SearXNG pidiendo JSON.
+#
+# Cambia `secret_key` por cualquier cadena aleatoria antes de usar en serio.
+
+use_default_settings: true
+
+server:
+  secret_key: "cambia-esta-clave-por-una-aleatoria"
+  limiter: false
+  image_proxy: true
+
+search:
+  # Formatos que SearXNG está autorizado a devolver. `json` es obligatorio
+  # para la integración con Firecrawl.
+  formats:
+    - html
+    - json
+
+engines:
+  - name: google
+    disabled: false

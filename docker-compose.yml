@@ -1,0 +1,45 @@
+# ============================================================================
+#  SearXNG add-on para el Firecrawl self-hosted
+# ============================================================================
+#
+#  IMPORTANTE: Firecrawl se levanta con SU PROPIO compose (el del repo que
+#  clonaste en `firecrawl-src/`), NO con este archivo. La versión actual de
+#  Firecrawl usa un "harness" + RabbitMQ + Postgres (nuq-postgres) + Redis +
+#  Playwright, todo definido y mantenido en `firecrawl-src/docker-compose.yaml`.
+#
+#  Este compose SOLO añade SearXNG (backend de búsqueda que Firecrawl necesita
+#  para `/search`) y lo conecta a la red que crea el compose de Firecrawl
+#  (`firecrawl_backend`). Por eso el orden es:
+#
+#      1) Levantar Firecrawl (crea la red firecrawl_backend):
+#           cd firecrawl/firecrawl-src
+#           cp ../.env.example .env        # o cp apps/api/.env.example .env y editar
+#           docker compose up -d --build
+#
+#      2) Levantar este SearXNG, unido a esa red:
+#           cd firecrawl
+#           docker compose up -d
+#
+#  Firecrawl resuelve SearXNG por el nombre de servicio `searxng` →
+#  SEARXNG_ENDPOINT=http://searxng:8080 (ya está en .env.example).
+# ============================================================================
+
+name: firecrawl-searxng
+
+services:
+  searxng:
+    image: searxng/searxng:latest
+    container_name: firecrawl-searxng
+    networks:
+      - firecrawl_backend
+    volumes:
+      # Habilita el formato JSON, que Firecrawl necesita para /search
+      - ./searxng/settings.yml:/etc/searxng/settings.yml:ro
+    environment:
+      - SEARXNG_BASE_URL=http://localhost:8080/
+    restart: unless-stopped
+
+# Red creada por el compose de Firecrawl (firecrawl-src). Debe existir ya.
+networks:
+  firecrawl_backend:
+    external: true
